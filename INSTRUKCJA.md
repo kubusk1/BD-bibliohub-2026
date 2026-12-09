@@ -1,7 +1,7 @@
 # Instrukcja krok po kroku (Windows)
 
-Ten plik opisuje wszystko od zera: co pobrać, jak zainstalować, jak uruchomić projekt,
-jak zbudować raport PDF, jak wrzucić projekt na GitHuba i jak przygotować prezentację.
+Ten plik opisuje wszystko od zera: co pobrać, jak zainstalować, jak uruchomić projekt
+i jak zbudować raport PDF.
 Polecenia są dla wiersza polecenia **cmd** (Start → wpisz `cmd` → Enter).
 
 ---
@@ -28,18 +28,14 @@ Docker uruchamia trzy bazy danych (PostgreSQL, MongoDB, Neo4j) w gotowych „pud
 1. Pobierz: https://www.python.org/downloads/ (dowolna wersja 3.11 lub nowsza).
 2. W pierwszym oknie instalatora **zaznacz „Add python.exe to PATH”**, potem „Install Now”.
 
-### A3. Git (do wysłania projektu na GitHuba)
-1. Pobierz: https://git-scm.com/download/win i zainstaluj z ustawieniami domyślnymi.
-
-### A4. (Opcjonalnie) VS Code – wygodny edytor
+### A3. (Opcjonalnie) VS Code – wygodny edytor
 https://code.visualstudio.com – przydaje się do edycji `docs\raport.md` i przeglądania kodu.
 
-### A5. Sprawdzenie
+### A4. Sprawdzenie
 Otwórz **nowe** okno cmd i wpisz:
 ```
 docker --version
 python --version
-git --version
 ```
 Każde polecenie powinno wypisać numer wersji. Jeśli `python` nie działa, spróbuj `py --version`
 i wtedy w całej instrukcji pisz `py` zamiast `python`.
@@ -151,13 +147,7 @@ cd C:\projekty\bibliohub
 python -m scripts.explain_indeksy
 python -m scripts.raporty
 ```
-Otwórz plik `docs\raport.md` (Notatnik lub VS Code) i uzupełnij:
-1. **Zespół** – imiona i nazwiska,
-2. **Repozytorium** – link do GitHuba (po wykonaniu części E),
-3. **Sekcja 9 „Wykorzystanie narzędzi AI”** – opiszcie zgodnie z prawdą, do czego używaliście AI
-   (to wymóg regulaminu).
-
-Zapisz plik i zbuduj PDF:
+Zbuduj PDF:
 ```
 python -m scripts.zbuduj_raport
 ```
@@ -165,67 +155,7 @@ Gotowy raport: `docs\raport.pdf`.
 
 ---
 
-## CZĘŚĆ E. Wysłanie projektu na GitHuba
-
-1. Załóż konto na https://github.com (jeśli nie masz).
-2. Kliknij **„+” → „New repository”**, nazwa `bibliohub`, **nie** zaznaczaj „Add a README file”
-   → „Create repository”.
-3. W oknie cmd (w folderze projektu):
-```
-git config --global user.name "Imię Nazwisko"
-git config --global user.email "twoj@email"
-git init
-git add .
-git commit -m "Projekt BiblioHub"
-git branch -M main
-git remote add origin https://github.com/TWOJ_LOGIN/bibliohub.git
-git push -u origin main
-```
-Za pierwszym razem otworzy się okno logowania do GitHuba. Folder `.venv` nie zostanie wysłany
-(tak ma być – jest w `.gitignore`).
-
-4. Pozostałe osoby z zespołu: w repozytorium **Settings → Collaborators → Add people**.
-
-Po każdej zmianie (np. poprawionym raporcie):
-```
-git add .
-git commit -m "opis zmiany"
-git push
-```
-
-**Na platformę Delta oddajecie:** link do repozytorium, a w repozytorium są README.md
-i `docs\raport.pdf`.
-
----
-
-## CZĘŚĆ F. Prezentacja (10–15 minut na zajęciach)
-
-Przed zajęciami uruchom wszystko według części C (bazy, okno 1, okno 2).
-
-Proponowany przebieg:
-1. **ok. 2 min – temat i podział danych**: co jest w której bazie i dlaczego
-   (tabela i diagram architektury z rozdziału 1 raportu).
-2. **ok. 7 min – demonstracja** w trzecim oknie cmd:
-   ```
-   python -m scripts.demo
-   ```
-   Każdy krok uruchamia się klawiszem Enter: wypożyczenie jako jedna transakcja, wycofanie całości
-   przy błędzie, blokada podwójnej rezerwacji, outbox, **awaria Neo4j i powrót do spójności**,
-   zwrot z karą, trzy funkcje przekrojowe. Można też pokazać `http://localhost:8000/docs`.
-3. **ok. 3 min – decyzje i wnioski**: dlaczego SQL jest źródłem prawdy, co się dzieje, gdy zapis do
-   SQL się uda, a do Neo4j nie (rozdział 5 raportu), co było łatwe i trudne (rozdział 8).
-4. **Pytania prowadzącego.** Pamiętajcie: każda osoba musi umieć wyjaśnić każdą część projektu
-   i zmodyfikować zapytanie na żywo (np. w `sql\10_raporty.sql` albo w Neo4j Browser).
-
-Uruchomienie demo jeszcze raz (od czystych danych):
-```
-python -m scripts.setup_bazy --reset
-python -m scripts.generuj_dane
-```
-
----
-
-## CZĘŚĆ G. Kolejne dni pracy
+## CZĘŚĆ E. Kolejne dni pracy
 
 1. Uruchom **Docker Desktop**.
 2. W cmd:
@@ -247,7 +177,7 @@ Części B5 i B6 **nie** powtarzasz – dane zostają w bazach.
 
 ---
 
-## CZĘŚĆ H. Najczęstsze problemy
+## CZĘŚĆ F. Najczęstsze problemy
 
 | Komunikat | Rozwiązanie |
 |---|---|

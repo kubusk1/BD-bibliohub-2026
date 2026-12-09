@@ -1,6 +1,6 @@
-# BiblioHub – trzy bazy danych (+ opcjonalnie aplikacja)
+# BiblioHub – trzy bazy danych
+# Porty są dostępne tylko z tego komputera (127.0.0.1), nie z całej sieci.
 #   docker compose up -d              # tylko bazy (aplikację uruchamiasz lokalnie w Pythonie)
-#   docker compose --profile app up -d  # bazy + API i proces synchronizacji w kontenerach
 services:
   postgres:
     image: postgres:16
@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: bibliohub
       POSTGRES_USER: bibliohub
       POSTGRES_PASSWORD: bibliohub
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pg_dane:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bibliohub -d bibliohub"]
@@ -19,7 +19,7 @@ services:
   mongo:
     image: mongo:7.0
     container_name: bibliohub-mongo
-    ports: ["27017:27017"]
+    ports: ["127.0.0.1:27017:27017"]
     volumes: [mongo_dane:/data/db]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
@@ -32,39 +32,12 @@ services:
     environment:
       NEO4J_AUTH: neo4j/bibliohub123
       NEO4J_server_memory_heap_max__size: 1G
-      # Opcjonalnie biblioteka Graph Data Science (neo4j/gds_opcjonalne.cypher):
-      # NEO4J_PLUGINS: '["graph-data-science"]'
-    ports: ["7474:7474", "7687:7687"]       # 7474 = Neo4j Browser (http://localhost:7474)
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]       # 7474 = Neo4j Browser (http://localhost:7474)
     volumes: [neo4j_dane:/data]
     healthcheck:
       test: ["CMD-SHELL", "cypher-shell -u neo4j -p bibliohub123 'RETURN 1' || exit 1"]
       interval: 5s
       retries: 30
-
-  api:
-    profiles: ["app"]
-    build: .
-    container_name: bibliohub-api
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
-    environment: &env_app
-      POSTGRES_DSN: postgresql://bibliohub:bibliohub@postgres:5432/bibliohub
-      MONGO_URI: mongodb://mongo:27017
-      NEO4J_URI: bolt://neo4j:7687
-      NEO4J_PASSWORD: bibliohub123
-    ports: ["8000:8000"]
-    depends_on: &zalezne
-      postgres: {condition: service_healthy}
-      mongo: {condition: service_healthy}
-      neo4j: {condition: service_healthy}
-
-  sync:
-    profiles: ["app"]
-    build: .
-    container_name: bibliohub-sync
-    command: python -m app.sync
-    environment: *env_app
-    depends_on: *zalezne
-    restart: unless-stopped
 
 volumes:
   pg_dane:

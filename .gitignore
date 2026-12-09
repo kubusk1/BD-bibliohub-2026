@@ -5,3 +5,14 @@ venv/
 .env
 .idea/
 .vscode/
+
+# Dodatki – nie są potrzebne do uruchomienia projektu
+docs/opis_projektu.pdf
+docs/pliki_i_przyklady.pdf
+neo4j/gds_opcjonalne.cypher
+Dockerfile
+.dockerignore
+
+# Materiały zespołu (nie do oceny w repozytorium)
+*.pptx
+INSTRUKCJA_dla_zespolu.md

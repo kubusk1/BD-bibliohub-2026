@@ -3,7 +3,7 @@
 Projekt zaliczeniowy: **jeden system, trzy bazy danych – PostgreSQL, MongoDB i Neo4j** (polyglot persistence).
 Temat: *Biblioteka akademicka* (temat alternatywny z listy).
 
-> **Szczegółowa instrukcja dla Windowsa (instalacja programów, uruchomienie, raport, GitHub, prezentacja): [INSTRUKCJA.md](INSTRUKCJA.md)**
+> **Szczegółowa instrukcja dla Windowsa (instalacja programów, uruchomienie, raport, problemy): [INSTRUKCJA.md](INSTRUKCJA.md)**
 
 | Baza | Odpowiada za | Dlaczego ta baza |
 |---|---|---|
@@ -71,7 +71,7 @@ python -m app.sync                 # terminal 2 – synchronizacja outbox -> Mon
 Otwórz **http://localhost:8000/docs** – interaktywna dokumentacja (Swagger), z której można wywołać każdą funkcję.
 Neo4j Browser: **http://localhost:7474** (login `neo4j`, hasło `bibliohub123`).
 
-**Krok 6. Scenariusz demonstracyjny (prezentacja)**
+**Krok 6. Scenariusz demonstracyjny**
 
 ```bash
 python -m scripts.demo
@@ -80,8 +80,6 @@ python -m scripts.demo
 Krok po kroku (Enter = dalej): transakcja wypożyczenia, ROLLBACK po błędzie, blokada nakładających się
 terminów, outbox, **awaria Neo4j i powrót do spójności**, zwrot z karą, trzy funkcje przekrojowe.
 
-> Alternatywa: `docker compose --profile app up -d --build` uruchamia API i synchronizację w kontenerach
-> (kroki 3–4 wykonaj wtedy przez `docker compose run --rm api python -m scripts.setup_bazy --reset` itd.).
 
 ## 3. Najważniejsze endpointy API
 
@@ -145,14 +143,13 @@ sql/
 neo4j/
   01_ograniczenia.cypher   CREATE CONSTRAINT / INDEX
   zapytania.cypher         11 zapytań (rekomendacje, ścieżki, reduce, shortestPath, ...)
-  gds_opcjonalne.cypher    PageRank i Louvain (Graph Data Science, opcjonalnie)
 scripts/
   setup_bazy.py, generuj_dane.py, demo.py, raporty.py, explain_indeksy.py, uzgodnij.py, zbuduj_raport.py
 docs/
   raport.md -> raport.pdf  raport (źródło + PDF)
-  diagramy/                ERD, model grafu, architektura (PNG + źródła Graphviz)
+  diagramy/                ERD, model grafu, architektura (PNG + skrypt generuj_diagramy.py, wymaga Graphviz)
   wyniki/                  wyniki zapytań i plany wykonania
-docker-compose.yml, Dockerfile, requirements.txt, .env.example
+docker-compose.yml, requirements.txt, .env.example
 ```
 
 ## 6. Gdzie jest spełnione każde wymaganie

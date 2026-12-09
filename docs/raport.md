@@ -192,7 +192,6 @@ wypożyczenia tej samej książki przez tę samą osobę to osobne relacje, a po
   „na start”, Q8 najczęściej cytowane w dziedzinach (TOP 3 przez `collect(...)[0..3]`), Q9 współpraca autorów,
   Q10 „liczba Erdősa” – `shortestPath` w sieci współautorstwa, Q11 aktywność miast a sieć filii.
 
-Opcjonalnie (`neo4j/gds_opcjonalne.cypher`): PageRank na sieci cytowań i Louvain na współautorstwie (GDS).
 
 ```cypher
 // Q4 – najbliższa filia z publikacją (suma kilometrów po relacjach ścieżki)
@@ -351,10 +350,35 @@ trzeba zaakceptować spójność ostateczną i zaprojektować ją świadomie: je
 w tej samej transakcji, idempotentne zapisy, zachowanie kolejności, ponawianie z odstępem i skrypt
 uzgadniający.
 
+<!-- nowa_strona -->
+
 ## 9. Wykorzystanie narzędzi AI
 
-Korzystaliśmy z asystenta AI Claude (Anthropic) do:
-przygotowania szkieletu kodu (API, generator danych, proces synchronizacji), propozycji zapytań SQL,
-potoków MongoDB i zapytań Cypher oraz wstępnej wersji tego raportu. Wszystkie zapytania uruchomiliśmy
-na własnych danych, przeanalizowaliśmy ich plany i wyniki, [opiszcie, co zmieniliście / dopisaliście sami].
-Każda osoba w zespole potrafi wyjaśnić i zmodyfikować każdą część projektu.
+W projekcie korzystaliśmy z asystenta AI Claude (Anthropic). Traktowaliśmy go jak konsultanta, a nie
+generator gotowych rozwiązań: tłumaczył pojęcia i składnię, proponował podejście do problemu, pomagał
+szukać błędów i przygotowywał elementy pomocnicze. Każdą część przeanalizowaliśmy i przetestowaliśmy
+we własnym środowisku.
+
+**Podział odpowiedzialności.** Henryk – PostgreSQL, Dawid – MongoDB, Jakub – Neo4j. Każdy z nas
+odpowiada za model swojej bazy i potrafi uzasadnić przyjęte w nim decyzje projektowe.
+
+| Obszar | Nasz wkład | Wsparcie AI |
+|---|---|---|
+| wybór tematu | wybór tematu „Biblioteka akademicka”, podział ról w zespole | analiza pliku z wymaganiami, uszeregowanie tematów według trudności |
+| PostgreSQL | model w 3NF, ograniczenia (`EXCLUDE`, złożone klucze obce, `CHECK`), funkcje `fn_*`, wyzwalacze, widoki, indeksy, raporty | objaśnienie konstrukcji (`daterange`, `FOR UPDATE`, funkcje okna, indeksy częściowe), propozycje rozwiązań, pomoc w debugowaniu |
+| MongoDB | struktura kolekcji, decyzje embedding/referencja, walidacja `$jsonSchema`, indeksy, potoki agregacji | objaśnienie operatorów (`$facet`, `$bucket`, `$merge`, `anyOf`), pomoc w budowie potoków |
+| Neo4j | model grafu, ograniczenia unikalności, 11 zapytań Cypher | objaśnienie ścieżek zmiennej długości, `reduce`, `shortestPath`, współczynnika Jaccarda; poprawka składni |
+| integracja | wybór wzorca outbox, scenariusz awarii Neo4j | wyjaśnienie wzorca Transactional Outbox i idempotentnego zapisu |
+| aplikacja i dane | testy API i funkcji przekrojowych | szkielet API w FastAPI, generator danych, skrypty pomocnicze (`demo.py`, `raporty`, EXPLAIN, budowa PDF) |
+| dokumentacja | przegląd i poprawki treści | szkice README, INSTRUKCJI, diagramów, raportu i projekt slajdów |
+
+**Uruchomienie i testy.** Środowisko (WSL, Docker, Python) przygotowaliśmy samodzielnie, uruchomiliśmy
+bazy, wygenerowaliśmy dane i przeszliśmy cały scenariusz `scripts/demo.py` (8 kroków), w tym na
+prawdziwej instancji Neo4j. Zgłaszaliśmy wykryte problemy: zbyt małą liczbę danych z generatora,
+zawyżony (~90%) wynik raportu wykorzystania egzemplarzy (pułapka `LEFT JOIN` opisana w punkcie 8),
+błędy na diagramach oraz wielominutowe odpowiedzi API pod Windows. Ten ostatni problem zdiagnozowaliśmy
+wspólnie z AI: przyczyną było łączenie przez `localhost`/IPv6, a rozwiązaniem – adres `127.0.0.1` i limity czasu.
+
+**Wnioski.** AI znacząco przyspieszyło pracę przy elementach pomocniczych i pomagało zrozumieć mniej
+znane konstrukcje, ale wymagało stałej weryfikacji – kilka błędów wyszło dopiero przy uruchomieniu
+na prawdziwych danych. Najwięcej nauczyło nas samodzielne testowanie i szukanie przyczyn tych błędów.
