@@ -1,0 +1,21 @@
+digraph GRAF {
+  graph [rankdir=LR, fontname="DejaVu Sans", pad=0.3, nodesep=0.6, ranksep=1.1];
+  node [shape=ellipse, style=filled, fontname="DejaVu Sans", fontsize=11, penwidth=1.5];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+  Czytelnik  [fillcolor="#f6d5c3", label="Czytelnik\n{czytelnik_id, imie,\nnazwisko, typ}"];
+  Publikacja [fillcolor="#d5e8d4", label="Publikacja\n{publikacja_id,\ntytul, typ, rok}"];
+  Kategoria  [fillcolor="#e1d5e7", label="Kategoria\n(dziedzina)\n{nazwa}"];
+  Autor      [fillcolor="#fff2cc", label="Autor\n{autor_id, imie,\nnazwisko, afiliacja}"];
+  Miasto     [fillcolor="#dae8fc", label="Miasto\n{miasto_id, nazwa}"];
+  Filia      [fillcolor="#cce5ff", label="Filia\n{filia_id, nazwa}"];
+  Czytelnik -> Publikacja [label="WYPOZYCZYL\n{rezerwacja_id, data, dni, zwrocono}"];
+  Czytelnik -> Publikacja [label="ZAREZERWOWAL\n{rezerwacja_id, data_od, data_do}"];
+  Czytelnik -> Publikacja [label="OCENIL {ocena, data}"];
+  Publikacja -> Publikacja [label="CYTUJE"];
+  Publikacja -> Kategoria [label="NALEZY_DO"];
+  Autor -> Publikacja [label="NAPISAL {kolejnosc, rola}"];
+  Czytelnik -> Miasto [label="MIESZKA_W"];
+  Filia -> Miasto [label="W_MIESCIE"];
+  Filia -> Publikacja [label="POSIADA {liczba_egz}"];
+  Miasto -> Miasto [label="POLACZENIE {km}"];
+}
